@@ -92,7 +92,14 @@ async function confirmRemoveMode(id: string, label: string) {
     <h2 class="section-title">Event</h2>
     <IonList class="inset" lines="none">
       <IonItem>
-        <IonInput v-model="name" label="Event name" label-placement="stacked" @ion-blur="renameFestival(name)" @keyup.enter="renameFestival(name)" />
+        <IonInput
+          v-model="name"
+          label="Event name"
+          label-placement="stacked"
+          autocapitalize="words"
+          enterkeyhint="done"
+          @ion-blur="renameFestival(name)" @keyup.enter="renameFestival(name)"
+        />
       </IonItem>
     </IonList>
 
@@ -130,6 +137,8 @@ async function confirmRemoveMode(id: string, label: string) {
               :value="service.label"
               label="Name"
               label-placement="stacked"
+              autocapitalize="words"
+              enterkeyhint="done"
               @ion-change="updateService(service.id, { label: String($event.detail.value ?? '').trim() || service.label })"
             />
           </IonItem>
@@ -209,7 +218,7 @@ async function confirmRemoveMode(id: string, label: string) {
       </p>
       <p>Made by <a href="https://x.com/martindonadieu" target="_blank" rel="noopener">Martin Donadieu</a></p>
       <p class="small">Built with Capacitor and shipped with Capgo live updates.</p>
-      <a class="capgo" href="https://capgo.app/?ref=simple-fest" target="_blank" rel="noopener">
+      <a class="capgo pressable" href="https://capgo.app/?ref=simple-fest" target="_blank" rel="noopener">
         <img src="/capgo.svg" alt="" width="28" height="28" />Made by Capgo
       </a>
     </footer>

@@ -71,7 +71,7 @@ async function submit() {
         </IonSegment>
 
         <template v-if="source === 'file'">
-          <button class="drop-zone" type="button" @click="fileInput?.click()">
+          <button class="drop-zone pressable" type="button" @click="fileInput?.click()">
             <IonIcon :icon="file ? documentTextOutline : cloudUploadOutline" aria-hidden="true" />
             <strong>{{ file ? file.name : 'Choose a CSV or Excel file' }}</strong>
             <span>{{ file ? `${Math.max(1, Math.round(file.size / 1024))} KB · tap to change` : 'CSV, TSV, XLSX or XLS' }}</span>
@@ -86,7 +86,12 @@ async function submit() {
               v-model="url"
               label="Sheet or CSV link"
               label-placement="stacked"
+              type="url"
               inputmode="url"
+              autocapitalize="off"
+              autocorrect="off"
+              :spellcheck="false"
+              enterkeyhint="next"
               placeholder="https://docs.google.com/spreadsheets/…"
             />
           </IonItem>
@@ -95,7 +100,14 @@ async function submit() {
 
         <IonList class="inset field-list" lines="none">
           <IonItem>
-            <IonInput v-model="name" label="Event name (optional)" label-placement="stacked" placeholder="Summer Fest 2026" />
+            <IonInput
+              v-model="name"
+              label="Event name (optional)"
+              label-placement="stacked"
+              placeholder="Summer Fest 2026"
+              autocapitalize="words"
+              enterkeyhint="done"
+            />
           </IonItem>
         </IonList>
 
@@ -111,7 +123,7 @@ async function submit() {
             <p>
               One row per guest with a ticket code, plus optional name, email, paid and one column per day, meal or drink quota.
             </p>
-            <IonButton fill="clear" size="small" @click="shareExampleCsv">Download example CSV</IonButton>
+            <IonButton fill="clear" @click="shareExampleCsv">Download example CSV</IonButton>
           </div>
         </div>
       </div>
@@ -135,7 +147,6 @@ ion-segment {
   background: var(--app-surface);
   color: var(--ion-text-color);
   font: inherit;
-  cursor: pointer;
 }
 
 .drop-zone ion-icon {

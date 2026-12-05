@@ -7,7 +7,7 @@ import { arrowForward, arrowUndoOutline, chevronBack, keypadOutline, refreshOutl
 import { useCapgoQrScanner } from '../composables/useCapgoQrScanner'
 import { useFestival } from '../composables/useFestival'
 import type { ScanResult } from '../domain/types'
-import { setScreenAwake, tapFeedback } from '../native/device'
+import { setScreenAwake, syncStatusBar, tapFeedback } from '../native/device'
 import { serviceIcon, statusMeta } from '../ui'
 import ResultCard from './ResultCard.vue'
 
@@ -48,6 +48,8 @@ let resumeListener: PluginListenerHandle | undefined
 onMounted(async () => {
   if (Capacitor.isNativePlatform()) {
     document.documentElement.classList.add('camera-active')
+    // The scanner is always dark: light status bar icons, whatever the system theme.
+    void syncStatusBar(true)
   }
   ready.value = true
   void setScreenAwake(true)
@@ -59,6 +61,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   document.documentElement.classList.remove('camera-active')
+  void syncStatusBar(window.matchMedia('(prefers-color-scheme: dark)').matches)
   window.clearTimeout(resetTimer)
   void setScreenAwake(false)
   void resumeListener?.remove()
@@ -135,7 +138,7 @@ function selectMode(id: string) {
         v-for="service in db.schema.services"
         :key="service.id"
         type="button"
-        :class="{ active: service.id === activeService?.id }"
+        :class="['pressable', { active: service.id === activeService?.id }]"
         :aria-pressed="service.id === activeService?.id"
         @click="selectMode(service.id)"
       >
@@ -163,7 +166,9 @@ function selectMode(id: string) {
             v-model="manualCode"
             aria-label="Ticket code"
             autocomplete="off"
-            autocapitalize="characters"
+            :autocapitalize="mode === 'join' ? 'none' : 'characters'"
+            autocorrect="off"
+            spellcheck="false"
             enterkeyhint="go"
             :placeholder="mode === 'join' ? 'Paste invite code' : 'Type ticket code'"
           />
@@ -241,6 +246,7 @@ function selectMode(id: string) {
   gap: 8px;
   padding: 4px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -249,7 +255,7 @@ function selectMode(id: string) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 99px;
@@ -286,8 +292,8 @@ function selectMode(id: string) {
   width: min(72vw, 300px, 42vh);
   aspect-ratio: 1;
   border-radius: 28px;
+  /* Full-screen tint: switch instantly, animating a box-shadow this large repaints every frame. */
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
-  transition: box-shadow 0.2s;
 }
 
 .tone-success .frame {

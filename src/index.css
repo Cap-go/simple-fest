@@ -52,6 +52,13 @@
   --app-radius: 18px;
   --app-shadow: none;
   --app-max: 720px;
+
+  /* Motion tokens: press feedback, small UI changes, progress. */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --press-scale: 0.97;
 }
 
 /* Ionic's dark palette (main.ts) sets overlay and step colors on :root.ios / :root.md; brand values win here. */
@@ -106,6 +113,48 @@
 html,
 body {
   background: var(--ion-background-color);
+}
+
+/* App baseline: no tap flash, no page bounce, no double-tap delay. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* Inputs under 16px make iOS zoom the page; 1em keeps them growing with Dynamic Type. */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* Long-press on a control should not select its label or open a callout. Text stays selectable elsewhere. */
+button,
+[role='button'],
+[role='radio'],
+img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* Native controls have no pointer cursor; keep it for mouse and trackpad only. */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled),
+  a {
+    cursor: pointer;
+  }
 }
 
 /* Native camera renders behind a transparent web view while scanning. */
@@ -169,7 +218,21 @@ ion-button.tall {
   outline-offset: 2px;
 }
 
+/* Press feedback lands with the finger; the action itself stays on click. */
+.pressable {
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+    opacity: 0.7;
+  }
+
   *,
   *::before,
   *::after {
