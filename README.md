@@ -94,4 +94,13 @@ Required GitHub Actions secrets:
 - Release Android build: `PLAY_CONFIG_JSON` (Google Play upload, production track).
 - Release iOS build: `APPLE_KEY_ID`, `APPLE_ISSUER_ID`, `APPLE_KEY_CONTENT` (App Store Connect upload and App Store review submission).
 
-A release native build (the default `build_mode=release`) of **both** platforms is followed by the native baseline, which raises the live update floor and moves the release tag, so it must reach both stores. A single-platform release build (a manual `platform` choice) skips the baseline and leaves the tag where it is. In release mode the workflow fails before building if `PLAY_CONFIG_JSON` or the App Store Connect API key is missing for a selected platform. Only `build_mode=debug` (manual dispatch) works without them: debug builds are never submitted for store review, are kept off Google Play, never publish a baseline or move the release tag, and are only available as a download link (kept 7 days).
+A release native build (the default `build_mode=release`) of **both** platforms is followed by the native baseline, which raises the live update floor and moves the release tag, so it must reach both stores. A single-platform release build (a manual `native_platform` choice) skips the baseline and leaves the tag where it is. In release mode the workflow fails before building if `PLAY_CONFIG_JSON` or the App Store Connect API key is missing for a selected platform. Only `build_mode=debug` (manual dispatch) works without them: debug builds are never uploaded to App Store Connect/TestFlight or Google Play (the workflow passes no App Store Connect key and `--no-playstore-upload`), never publish a baseline or move the release tag, and are only available as a download link (kept 7 days).
+
+**Bootstrap (once, before the first release).** Every push or manual run except pull requests starts by reading the release marker tag `capgo-native-production` (`capgo-native-<channel>` for other channels), and fails until it exists. Create it as an annotated tag on the commit of the binaries already in the stores, with their native version in the message:
+
+```sh
+git tag -a capgo-native-production -m 'native-version=1.0.2' 4cbdb6a003cf61e4dd36d60176d67dd1173f5479
+git push origin refs/tags/capgo-native-production
+```
+
+The next native release then needs a `package.json` version above `1.0.2`. If unsure which commit shipped, pick an older one: native changes since the tag only force a native release, which is safe. To force one explicitly, run the workflow manually with `release_target=native`.
