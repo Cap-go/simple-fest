@@ -15,8 +15,8 @@ const steps = [
 
 <template>
   <IonPage>
-    <!-- One fixed screen: no page scroll on first launch. -->
-    <IonContent :fullscreen="true" :scroll-y="false">
+    <!-- One screen at default text sizes; scrolls when large Dynamic Type or font scale pushes the actions down. -->
+    <IonContent :fullscreen="true">
       <main class="onboarding page-width">
         <div class="intro">
           <header class="hero">
@@ -42,7 +42,7 @@ const steps = [
             <strong>{{ syncStatus.mode === 'error' ? 'Could not reach the host' : 'Waiting for the host device…' }}</strong>
             <p>{{ syncStatus.message }}</p>
           </div>
-          <IonButton fill="clear" size="small" @click="stopSync">Cancel</IonButton>
+          <IonButton fill="clear" @click="stopSync">Cancel</IonButton>
         </div>
 
         <div class="actions">
@@ -64,7 +64,7 @@ const steps = [
 <style scoped>
 .onboarding {
   box-sizing: border-box;
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 40px) max(24px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px)

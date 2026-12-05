@@ -48,7 +48,7 @@ function submitManual(event: Event) {
         type="button"
         role="radio"
         :aria-checked="activeService?.id === service.id"
-        :class="{ active: activeService?.id === service.id }"
+        :class="['pressable', { active: activeService?.id === service.id }]"
         @click="selectMode(service.id)"
       >
         <IonIcon :icon="serviceIcon(service.kind)" aria-hidden="true" />
@@ -59,7 +59,7 @@ function submitManual(event: Event) {
     <p v-if="!db.schema.services.length" class="empty">No scan modes yet. Add one in the Event tab.</p>
 
     <div class="stage">
-      <button class="hero" type="button" :disabled="!activeService" @click="emit('scan')">
+      <button class="hero pressable" type="button" :disabled="!activeService" @click="emit('scan')">
         <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="54" class="track" />
           <circle cx="60" cy="60" r="54" class="value" :stroke-dasharray="ring" :stroke-dashoffset="ring * (1 - progress)" />
@@ -73,7 +73,7 @@ function submitManual(event: Event) {
       </button>
 
       <div class="side">
-        <button v-if="latest" type="button" :class="['last', statusMeta(latest.status).tone]" aria-live="polite" @click="recentOpen = true">
+        <button v-if="latest" type="button" :class="['last', 'pressable', statusMeta(latest.status).tone]" aria-live="polite" @click="recentOpen = true">
           <IonIcon :icon="statusMeta(latest.status).icon" aria-hidden="true" />
           <span>
             <strong>{{ latest.title }}</strong>
@@ -82,7 +82,7 @@ function submitManual(event: Event) {
           <IonIcon class="chevron" :icon="chevronForward" aria-hidden="true" />
         </button>
 
-        <IonButton v-if="latest?.status === 'accepted' && latest.event" fill="clear" size="small" @click="undoLastScan(latest.event.id)">
+        <IonButton v-if="latest?.status === 'accepted' && latest.event" fill="clear" @click="undoLastScan(latest.event.id)">
           <IonIcon slot="start" :icon="arrowUndoOutline" aria-hidden="true" />Undo last scan
         </IonButton>
 
@@ -92,6 +92,8 @@ function submitManual(event: Event) {
             aria-label="Ticket code, email or name"
             autocomplete="off"
             autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
             enterkeyhint="go"
             list="guest-names"
             placeholder="Ticket code, email or name"
@@ -143,6 +145,7 @@ function submitManual(event: Event) {
   gap: 8px;
   padding: 0 16px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -155,7 +158,7 @@ function submitManual(event: Event) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 99px;
@@ -212,14 +215,9 @@ function submitManual(event: Event) {
   background: var(--app-surface);
   color: var(--ion-text-color);
   font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.12s;
   container-type: size;
-}
-
-.hero:active {
-  transform: scale(0.985);
+  /* A large surface: a lighter press than the shared 0.97. */
+  --press-scale: 0.985;
 }
 
 .ring {
@@ -244,7 +242,7 @@ function submitManual(event: Event) {
 .ring .value {
   stroke: var(--ion-color-primary);
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.4s ease;
+  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
 }
 
 .hero-center {
@@ -284,7 +282,7 @@ function submitManual(event: Event) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
+  min-height: 44px;
   padding: 0 20px;
   border-radius: 99px;
   background: var(--ion-color-primary);
@@ -390,7 +388,7 @@ function submitManual(event: Event) {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 52px;
+  min-height: 52px;
   padding: 0 6px 0 16px;
   border-radius: 99px;
   background: var(--app-surface);
@@ -399,7 +397,7 @@ function submitManual(event: Event) {
 .manual input {
   flex: 1;
   min-width: 0;
-  height: 100%;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--ion-text-color);

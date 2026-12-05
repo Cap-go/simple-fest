@@ -77,7 +77,16 @@ async function join() {
       <IonIcon slot="start" :icon="scanOutline" aria-hidden="true" />Scan invite QR
     </IonButton>
     <form class="join card" @submit.prevent="join">
-      <IonTextarea v-model="joinCode" aria-label="Invite code" placeholder="…or paste an invite code" :auto-grow="true" :rows="2" />
+      <IonTextarea
+        v-model="joinCode"
+        aria-label="Invite code"
+        placeholder="…or paste an invite code"
+        :auto-grow="true"
+        :rows="2"
+        autocapitalize="off"
+        :spellcheck="false"
+        enterkeyhint="go"
+      />
       <IonButton type="submit" :disabled="!joinCode.trim()">Join</IonButton>
     </form>
 

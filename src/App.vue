@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Capacitor } from '@capacitor/core'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { App as CapApp } from '@capacitor/app'
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
 import { IonApp, IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonPage, IonTitle, IonToolbar } from '@ionic/vue'
 import { qrCode, qrCodeOutline, settings, settingsOutline, sync as syncIcon, syncOutline } from 'ionicons/icons'
 import CameraScreen from './components/CameraScreen.vue'
@@ -57,10 +58,44 @@ function onImported() {
   tab.value = 'scan'
 }
 
+const content = ref<InstanceType<typeof IonContent> | null>(null)
+
 function selectTab(next: Tab) {
+  // Tapping the tab you are on scrolls it back to the top, like native tab bars.
+  if (next === tab.value) {
+    void content.value?.$el.scrollToTop(300)
+    return
+  }
   tab.value = next
   void tapFeedback()
 }
+
+// Android back: close the scanner, then return to the Scan tab, then send the app to the background.
+// Without a backButton listener Capacitor ignores the gesture entirely; with one, Ionic also
+// dismisses open sheets, alerts and the import modal (priority 100) before these handlers run.
+function onIonBackButton(event: Event) {
+  const { register } = (event as CustomEvent<{ register: (priority: number, handler: () => void) => void }>).detail
+  register(10, () => {
+    if (camera.value) {
+      camera.value = null
+    } else if (db.value && tab.value !== 'scan') {
+      tab.value = 'scan'
+    } else {
+      void CapApp.minimizeApp()
+    }
+  })
+}
+
+let backListener: PluginListenerHandle | undefined
+onMounted(async () => {
+  if (Capacitor.getPlatform() !== 'android') return
+  document.addEventListener('ionBackButton', onIonBackButton)
+  backListener = await CapApp.addListener('backButton', () => undefined)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('ionBackButton', onIonBackButton)
+  void backListener?.remove()
+})
 </script>
 
 <template>
@@ -89,6 +124,7 @@ function selectTab(next: Tab) {
       <!-- Web content scrolls in its own view, so iOS cannot draw its scroll-edge effect under native bars. -->
       <div v-if="nativeChrome" class="native-edge top" aria-hidden="true" />
       <IonContent
+        ref="content"
         :class="{ 'native-insets': nativeChrome, 'large-titles': largeTitles }"
         :scroll-y="tab !== 'scan'"
         :scroll-events="nativeChrome"
@@ -105,7 +141,7 @@ function selectTab(next: Tab) {
             v-for="item in tabs"
             :key="item.id"
             type="button"
-            :class="{ selected: tab === item.id }"
+            :class="['pressable', { selected: tab === item.id }]"
             :aria-current="tab === item.id ? 'page' : undefined"
             @click="selectTab(item.id)"
           >
@@ -207,7 +243,6 @@ ion-title {
   font: inherit;
   font-size: 0.72rem;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .tab-bar ion-icon {
