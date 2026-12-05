@@ -142,7 +142,9 @@ const steps = [
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
+    // Read both fields now so a slow QR library load cannot mix this email with a later event name.
     const value = email.value.trim().toLowerCase()
+    const title = eventName.value.trim()
     if (!value) return
 
     let toCanvas: typeof import('qrcode').toCanvas
@@ -163,7 +165,7 @@ const steps = [
     ctx.fillStyle = '#111111'
     ctx.textAlign = 'center'
     ctx.font = '700 40px -apple-system, system-ui, sans-serif'
-    ctx.fillText(eventName.value.trim() || 'Your ticket', 360, 90)
+    ctx.fillText(title || 'Your ticket', 360, 90)
     ctx.drawImage(qr, 80, 140)
     ctx.fillStyle = '#6e6e73'
     ctx.font = '500 28px -apple-system, system-ui, sans-serif'
