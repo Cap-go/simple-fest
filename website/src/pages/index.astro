@@ -62,7 +62,7 @@ const steps = [
 
     <section class="wrap" aria-labelledby="how">
       <h2 id="how" class="visually-hidden">How it works</h2>
-      <ol class="steps">
+      <ol class="steps" role="list">
         {steps.map(([title, text, src, alt], index) => (
           <li class="card">
             <span class="num" aria-hidden="true">{index + 1}</span>
@@ -91,6 +91,7 @@ const steps = [
           <input id="ticket-event" type="text" placeholder="Summer Fest 2026" autocomplete="off" autocapitalize="words" enterkeyhint="go" />
         </form>
         <p class="visually-hidden" id="ticket-status" role="status"></p>
+        <p class="form-error" id="ticket-error" role="alert" hidden></p>
       </div>
       <div class="ticket-out" id="ticket-out" hidden>
         <canvas id="ticket-canvas" width="720" height="960" role="img" aria-label="Generated QR ticket"></canvas>
@@ -127,18 +128,32 @@ const steps = [
   const canvas = document.getElementById('ticket-canvas') as HTMLCanvasElement
   const download = document.getElementById('ticket-download') as HTMLAnchorElement
   const status = document.getElementById('ticket-status') as HTMLParagraphElement
+  const error = document.getElementById('ticket-error') as HTMLParagraphElement
 
   // The QR library is only needed by this form: fetch it when someone starts using it.
   let qrcode: Promise<typeof import('qrcode')> | undefined
-  const loadQr = () => (qrcode ??= import('qrcode'))
-  form.addEventListener('focusin', loadQr, { once: true })
+  // A failed load is not cached, so pressing "Make ticket" again retries once the connection is back.
+  const loadQr = () =>
+    (qrcode ??= import('qrcode').catch((reason) => {
+      qrcode = undefined
+      throw reason
+    }))
+  form.addEventListener('focusin', () => loadQr().catch(() => {}), { once: true })
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     const value = email.value.trim().toLowerCase()
     if (!value) return
 
-    const { toCanvas } = await loadQr()
+    let toCanvas: typeof import('qrcode').toCanvas
+    try {
+      ;({ toCanvas } = await loadQr())
+      error.hidden = true
+    } catch {
+      error.textContent = 'Could not load the ticket maker. Check your connection and press Make ticket again.'
+      error.hidden = false
+      return
+    }
     const qr = document.createElement('canvas')
     await toCanvas(qr, value, { width: 560, margin: 1, errorCorrectionLevel: 'M' })
 
@@ -420,6 +435,17 @@ const steps = [
   .ticket p {
     max-width: 65ch;
     color: var(--muted);
+  }
+
+  .ticket .form-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .form-error[hidden] {
+    display: none;
   }
 
   .note {
