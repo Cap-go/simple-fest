@@ -32,6 +32,7 @@ const datafastQueue =
         </>
       )
     }
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -83,7 +84,7 @@ const datafastQueue =
     /* Type: 1.25 ratio, five sizes. */
     --text-sm: 0.875rem;
     --text-base: 1rem;
-    --text-lg: 1.25rem;
+    --text-lg: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
     --text-xl: clamp(1.5rem, 3.4vw, 2.25rem);
     --text-2xl: clamp(2.5rem, 6.4vw, 4.5rem);
 
@@ -250,9 +251,9 @@ const datafastQueue =
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-3);
+    gap: var(--space-2);
     min-height: 52px;
-    padding: 0 var(--space-5);
+    padding: 0 20px;
     border: 0;
     border-radius: 999px;
     background: var(--ink);
