@@ -36,16 +36,20 @@ const steps = [
         </ul>
         <p class="source"><a href="https://github.com/Cap-go/simple-fest">View the source on GitHub</a></p>
       </div>
+      <div class="demo">
       <div class="phone">
         <video id="demo" src="/video/demo.mp4" poster="/video/poster.jpg" width="390" height="844" autoplay muted loop playsinline aria-label="Simple Fest demo: scanning guests at the entrance"></video>
         <script is:inline>
           // Runs before playback starts: no autoplay for people who asked for less motion.
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('demo').removeAttribute('autoplay')
         </script>
-        <button class="demo-toggle" id="demo-toggle" type="button" aria-label="Pause demo video" hidden>
-          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
-          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.7 4.5a.8.8 0 0 0-1.2.7z" /></svg>
-        </button>
+      </div>
+      <!-- Sits below the phone so it never covers the app UI; its space is reserved so revealing it moves nothing. -->
+      <button class="demo-toggle" id="demo-toggle" type="button">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.7 4.5a.8.8 0 0 0-1.2.7z" /></svg>
+        <span class="labels"><span class="t-pause">Pause demo</span><span class="t-play">Play demo</span></span>
+      </button>
       </div>
     </section>
 
@@ -101,10 +105,7 @@ const steps = [
   const video = document.getElementById('demo') as HTMLVideoElement
   const toggle = document.getElementById('demo-toggle') as HTMLButtonElement
   let pausedByUser = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const syncToggle = () => {
-    toggle.classList.toggle('is-paused', video.paused)
-    toggle.setAttribute('aria-label', video.paused ? 'Play demo video' : 'Pause demo video')
-  }
+  const syncToggle = () => toggle.classList.toggle('is-paused', video.paused)
   video.addEventListener('play', syncToggle)
   video.addEventListener('pause', syncToggle)
   toggle.addEventListener('click', () => {
@@ -116,7 +117,7 @@ const steps = [
     if (!entry.isIntersecting) video.pause()
     else if (!pausedByUser) video.play().catch(() => {})
   }).observe(video)
-  toggle.hidden = false
+  toggle.classList.add('is-ready')
   syncToggle()
 
   const form = document.getElementById('ticket-form') as HTMLFormElement
@@ -248,9 +249,13 @@ const steps = [
     text-underline-offset: 0.15em;
   }
 
+  .demo {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+  }
+
   .phone {
-    position: relative;
-    justify-self: center;
     width: min(var(--phone-w), 100%);
     padding: var(--phone-pad);
     border-radius: 46px;
@@ -270,45 +275,46 @@ const steps = [
   }
 
   .demo-toggle {
-    position: absolute;
-    right: var(--space-5);
-    bottom: var(--space-5);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
     border: 0;
-    border-radius: 50%;
-    background: rgba(17, 17, 17, 0.72);
-    color: #ffffff;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
     cursor: pointer;
-    transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-hover) ease;
+    user-select: none;
+    -webkit-user-select: none;
+    visibility: hidden;
+    transition: transform var(--duration-press) var(--ease-out), color var(--duration-hover) ease;
   }
 
-  .demo-toggle[hidden] {
-    display: none;
+  /* Shown once the script can control the video; without JS the video simply plays. */
+  .demo-toggle.is-ready {
+    visibility: visible;
   }
 
   .demo-toggle:active {
-    transform: scale(0.94);
+    transform: scale(0.97);
+    color: var(--ink);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .demo-toggle:hover {
-      background: rgba(17, 17, 17, 0.9);
+      color: var(--ink);
     }
   }
 
   .demo-toggle svg {
-    width: 20px;
-    height: 20px;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
     fill: currentColor;
-  }
-
-  /* Play triangle nudged right so it looks centered. */
-  .demo-toggle .i-play {
-    margin-left: 2px;
   }
 
   .demo-toggle .i-play,
@@ -318,6 +324,25 @@ const steps = [
 
   .demo-toggle.is-paused .i-play {
     display: block;
+  }
+
+  /* Both labels share one cell so the centered button keeps its width when it flips. */
+  .demo-toggle .labels {
+    display: grid;
+    text-align: start;
+  }
+
+  .demo-toggle .labels > * {
+    grid-area: 1 / 1;
+  }
+
+  .demo-toggle .t-play,
+  .demo-toggle.is-paused .t-pause {
+    visibility: hidden;
+  }
+
+  .demo-toggle.is-paused .t-play {
+    visibility: visible;
   }
 
   .story {
@@ -501,7 +526,7 @@ const steps = [
 
     .demo-toggle,
     .demo-toggle:active {
-      transition: background-color var(--duration-hover) ease;
+      transition: color var(--duration-hover) ease;
       transform: none;
     }
   }
