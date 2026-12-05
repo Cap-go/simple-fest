@@ -91,4 +91,7 @@ Required GitHub Actions secrets:
 - `CAPGO_TOKEN` for OTA bundle upload and native build requests.
 - Android native build: `ANDROID_KEYSTORE_FILE`, `KEYSTORE_KEY_ALIAS`, `KEYSTORE_KEY_PASSWORD`, `KEYSTORE_STORE_PASSWORD`.
 - iOS native build: `BUILD_CERTIFICATE_BASE64`, `CAPGO_IOS_PROVISIONING_MAP`, `P12_PASSWORD`, `APP_STORE_CONNECT_TEAM_ID`.
-- Optional iOS App Store Connect values: `APPLE_KEY_ID`, `APPLE_ISSUER_ID`, `APPLE_KEY_CONTENT`.
+- Release Android build: `PLAY_CONFIG_JSON` (Google Play upload, production track).
+- Release iOS build: `APPLE_KEY_ID`, `APPLE_ISSUER_ID`, `APPLE_KEY_CONTENT` (App Store Connect upload and App Store review submission).
+
+A release native build (the default `build_mode=release`) is followed by the native baseline, which raises the live update floor, so it must reach both stores: the workflow fails before building if `PLAY_CONFIG_JSON` or the App Store Connect API key is missing for a selected platform. Only `build_mode=debug` (manual dispatch) works without them: debug builds are never submitted for store review, are kept off Google Play, never publish a baseline or move the release tag, and are only available as a download link (kept 7 days).
