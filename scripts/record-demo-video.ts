@@ -192,8 +192,10 @@ async function encode(input: string) {
     new Promise<void>((resolve, reject) => {
       spawn('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' }).on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}`))))
     })
-  await ffmpeg(['-i', input, '-ss', '0.6', '-vf', 'fps=30', '-c:v', 'libx264', '-crf', '22', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', `${outDir}/demo.mp4`])
-  await ffmpeg(['-ss', '6', '-i', `${outDir}/demo.mp4`, '-frames:v', '1', '-q:v', '3', `${outDir}/poster.jpg`])
+  // fps=30 duplicates the blank page from before -ss into frame 0; drop it so the loop never flashes white.
+  await ffmpeg(['-i', input, '-ss', '0.6', '-vf', 'fps=30,trim=start_frame=1,setpts=PTS-STARTPTS', '-c:v', 'libx264', '-crf', '30', '-preset', 'veryslow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', `${outDir}/demo.mp4`])
+  // The poster is the first frame, so poster -> playback is seamless.
+  await ffmpeg(['-i', `${outDir}/demo.mp4`, '-frames:v', '1', '-q:v', '3', `${outDir}/poster.jpg`])
 }
 
 async function seedDemo(page: Page) {
