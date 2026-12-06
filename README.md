@@ -103,4 +103,4 @@ git tag -a capgo-native-production -m 'native-version=1.0.2' 4cbdb6a003cf61e4dd3
 git push origin refs/tags/capgo-native-production
 ```
 
-The next native release then needs a `package.json` version above `1.0.2`. If unsure which commit shipped, pick an older one: native changes since the tag only force a native release, which is safe. To force one explicitly, run the workflow manually with `release_target=native`.
+The next native release then needs a `package.json` version above `1.0.2`. Tag exactly the commit the shipped binaries were built from, never an older one: native changes made before the tag are not detected, so a later web bundle could reach binaries whose native code does not match it. If the shipped commit is not certain, make the first release native anyway by running the workflow manually with `release_target=native`.
