@@ -22,6 +22,8 @@ const config: CapacitorConfig = {
       backgroundColor: '#000000',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
+      // Capacitor 9 changed the Android default to 0; keep the Capacitor 8 fade.
+      launchFadeOutDuration: 200,
     },
     NativeAudio: {
       // Only short local scan sounds; skip the HLS player.
@@ -29,6 +31,10 @@ const config: CapacitorConfig = {
     },
     Keyboard: {
       resizeOnFullScreen: true,
+    },
+    SystemBars: {
+      // Capacitor 9 defaults Android to 'native'; keep the Capacitor 8 behavior the safe-area CSS relies on.
+      insetsHandling: 'css',
     },
   },
 }
