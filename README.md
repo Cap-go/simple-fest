@@ -86,6 +86,10 @@ The default production sync backend is `https://simple-festival-sync.digitalshif
 
 The `Capgo` workflow verifies the project, asks Capgo whether the change is OTA-safe or native with `bundle releaseType`, uploads mobile web bundles for OTA-safe changes, and requests native cloud builds when dependencies or native files require them.
 
+**Live updates are for fixes only.** The app tells users and App Review (Event tab > Live updates, and the App Review notes) that new features and permissions always come through a store update. `bundle releaseType` only detects native changes, so it would route a web-only feature to a live update. Ship any change that adds a feature, changes what the app does, or needs a new permission as a native release by raising `version` in `package.json` above the release tag's native version in the same pull request. The workflow treats a `package.json` version above the tag as a pending native release: an automatic run builds and submits both platforms instead of publishing a live update, and no later run publishes a live update until a native release moves the tag (so a retry or another push cannot ship the feature as a live update), and a forced `release_target=ota` run stops. Live updates carry bug fixes and small improvements to existing features only.
+
+**App Review notes.** The iOS release job submits with `--submit-to-store-review`, which does not write App Review notes. Each new version starts from the notes App Store Connect carries over from the previous version, and `scripts/asc/prepare-submission.ts` overwrites them with its `reviewNotes` when it is run. Before every iOS submission, check that App Store Connect > App Review Information > Notes still contains the live updates disclosure block from `store/listing.md` (Review Notes).
+
 Required GitHub Actions secrets:
 
 - `CAPGO_TOKEN` for OTA bundle upload and native build requests.

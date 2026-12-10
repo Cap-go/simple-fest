@@ -369,6 +369,20 @@ jobs:
             exit 1
           fi
 
+          #    A package.json version above the tag's native version announces a native release (a new feature
+          #    or permission ships only in store builds, as the app's live updates disclosure promises). Until
+          #    that release moves the tag, no run may publish a live update, which would carry the pending
+          #    feature: an automatic run becomes the native release, a forced live update stops.
+          if [[ "$RELEASE_TYPE" == "OTA" && "$BOOTSTRAP" != "true" && -n "$RELEASED_VERSION" && "$APP_VERSION" != "$RELEASED_VERSION" \
+            && "$(printf '%s\n' "$RELEASED_VERSION" "$APP_VERSION" | sort -V | tail -n 1)" == "$APP_VERSION" ]]; then
+            if [[ "$RELEASE_TARGET" == "ota" ]]; then
+              echo "::error::package.json version $APP_VERSION is above $RELEASED_VERSION (native version at $RELEASE_TAG): a native release is pending, so no live update is published until it moves the tag. Run release_target=native (or auto)." >&2
+              exit 1
+            fi
+            RELEASE_TYPE=native
+            echo "package.json version $APP_VERSION is above $RELEASED_VERSION ($RELEASE_TAG): native release pending, no live update"
+          fi
+
           #    A release-mode native build always builds both platforms: a store only receives a native version
           #    that the other store receives from the same commit, and only a release of both can publish the
           #    baseline and move the tag. A single-platform build is a test build (build_mode=debug).
