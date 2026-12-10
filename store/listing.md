@@ -58,6 +58,13 @@ Camera access is needed to scan festival and sync invite QR codes.
 
 The app can be reviewed without an account. Tap `Try with sample data` on the first screen, then type `TCK-1001` in the "Type ticket code or email" field and press the arrow to see an accepted scan. Typing it again shows "Already scanned"; `TCK-1003` shows "Not paid". `Scan Entrance` opens the camera scanner. The Devices tab hosts a sync room and shows an invite QR for a second device.
 
+The notes App Store Connect receives are set by `scripts/asc/prepare-submission.ts` (`reviewNotes`). If they are edited by hand in App Store Connect > App Review Information > Notes, keep this live updates block in them on every submission:
+
+```
+Live updates disclosure (Capgo):
+Simple Fest is built with Capacitor and uses Capgo (capgo.app), a live update service, so we can ship bug fixes quickly between App Store releases. Live updates only replace the app's web layer (HTML, CSS and JavaScript run by WKWebView). They never download or run native code, never change the app's primary purpose, and never add features or permissions that were not reviewed. Any change to native code, permissions or the app's purpose ships as a new build through App Review. The app states this to users under "Live updates" at the bottom of the Event tab (after "Try with sample data", tap Event and scroll down). This follows section 3.3.1(B) of the Apple Developer Program License Agreement and App Review Guidelines 2.5.2 and 2.5.19.
+```
+
 ## Generated Store Assets
 
 Native app assets:
