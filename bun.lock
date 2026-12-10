@@ -18,7 +18,7 @@
         "@capgo/capacitor-in-app-review": "^9.0.0",
         "@capgo/capacitor-keep-awake": "^9.0.0",
         "@capgo/capacitor-native-navigation": "^9.2.0",
-        "@capgo/capacitor-updater": "^9.0.6",
+        "@capgo/capacitor-updater": "^9.1.0",
         "@capgo/native-audio": "^8.4.2",
         "@ionic/vue": "latest",
         "@ionic/vue-router": "latest",
@@ -181,7 +181,7 @@
 
     "@capgo/capacitor-native-navigation": ["@capgo/capacitor-native-navigation@9.2.0", "", { "peerDependencies": { "@capacitor/core": "^9.0.0" } }, "sha512-QEaQ4tQAFLmfb+LWgTzpDCBd71JORmJHCSFoxqb4uEjBjaEr2pmkBAhOqoj95NmmAw6v45CKt9ByTlTKqocNuw=="],
 
-    "@capgo/capacitor-updater": ["@capgo/capacitor-updater@9.0.6", "", { "peerDependencies": { "@capacitor/core": "^9.0.0" } }, "sha512-v8qDjvGUYcTMHnIJHyd+2Nka+JfxA3xWwXi4ZF+L48wb4XjgZVB1+1dhr1pCO99mAfsjw96K1MBNVQ929DWFyQ=="],
+    "@capgo/capacitor-updater": ["@capgo/capacitor-updater@9.1.0", "", { "peerDependencies": { "@capacitor/core": "^9.0.0" } }, "sha512-9DIOctReOwWjOp13KXaeuzKGHsw5CZ09G7maN442mqURpdAtDF150jfjppiPW0mbxjWTAdcKoeOXA0xxbv1W9w=="],
 
     "@capgo/native-audio": ["@capgo/native-audio@8.4.2", "", { "peerDependencies": { "@capacitor/core": ">=8.0.0" } }, "sha512-YI85cH5IQkiab12QvSozwqq0uuhTqcfsYtrFjC0IQQCIAca7yq6hlG6zxScjr6a8XpQc8xWyyEVWuWxa3lIHPw=="],
 
