@@ -214,10 +214,17 @@ async function confirmRemoveMode(id: string, label: string) {
     <footer class="about">
       <img class="app-icon" src="/app-icon.png" alt="" width="56" height="56" />
       <p>
-        Version {{ build?.native }}<template v-if="build && build.bundle !== build.native"> · {{ build.bundle }}</template>
+        Version {{ build?.native }}<template v-if="build && build.bundle !== build.native"> · update {{ build.bundle }}</template>
       </p>
       <p>Made by <a href="https://x.com/martindonadieu" target="_blank" rel="noopener">Martin Donadieu</a></p>
-      <p class="small">Built with Capacitor and shipped with Capgo live updates.</p>
+      <section class="live-updates" aria-labelledby="live-updates-title">
+        <h3 id="live-updates-title">Live updates</h3>
+        <p class="small">
+          Simple Fest uses Capgo live updates to deliver bug fixes and small improvements between App Store and Google Play
+          releases. Live updates only change the app's web content. New features and permissions always come through a
+          store update.
+        </p>
+      </section>
       <a class="capgo pressable" href="https://capgo.app/?ref=simple-fest" target="_blank" rel="noopener">
         <img src="/capgo.svg" alt="" width="28" height="28" />Made by Capgo
       </a>
@@ -317,6 +324,20 @@ ion-item h3 {
   font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.45;
+}
+
+.about .live-updates {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.about h3 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .about a {

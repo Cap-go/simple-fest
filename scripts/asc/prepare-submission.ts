@@ -4,6 +4,7 @@
 // Env: ASC_KEY_ID, ASC_ISSUER_ID, optional BUNDLE_ID, BUILD (defaults to the newest valid build).
 // Usage: bun scripts/asc/prepare-submission.ts
 import { api, ok, type Json } from './client'
+import { reviewNotes } from './review-notes'
 
 const bundleId = process.env.BUNDLE_ID ?? 'ee.forgr.festivalscan'
 const site = 'https://simplefest.app'
@@ -47,14 +48,6 @@ Simple Fest is made for festival teams, event organizers, venues and volunteers 
   marketingUrl: `${site}/`,
   privacyPolicyUrl: `${site}/privacy/`,
 }
-
-const reviewNotes = `No account is needed to scan tickets.
-1. On the first screen tap "Try with sample data".
-2. Type TCK-1001 in the "Type ticket code or email" field and press the arrow: Accepted.
-3. Type TCK-1001 again: Already scanned. TCK-1003: Not paid.
-4. "Scan Entrance" opens the camera scanner for QR tickets. A sample ticket QR encodes TCK-1002.
-5. The Devices tab hosts a sync room and shows an invite QR for a second device.
-Microphone and location are never requested; the camera library references those APIs.`
 
 const app = (await ok('GET', `/v1/apps?filter[bundleId]=${bundleId}`)).data[0]
 const appId: string = app.id
