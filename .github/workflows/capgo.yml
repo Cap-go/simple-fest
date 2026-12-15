@@ -489,7 +489,7 @@ jobs:
           fi
           DEFAULT_CHANNEL="${DEFAULT_CHANNEL:-production}"
           if [[ "$RELEASE_TYPE" == "native" && "$CAPGO_CHANNEL" != "$DEFAULT_CHANNEL" ]]; then
-            echo "::error::Native releases must target '${DEFAULT_CHANNEL}' (the channel the binaries follow: CapacitorUpdater.defaultChannel in capacitor.config.ts, else the public production channel); '${CAPGO_CHANNEL}' binaries would still follow '${DEFAULT_CHANNEL}'. Use a live update for this channel, or set defaultChannel first." >&2
+            echo "::error::Native releases must target '${DEFAULT_CHANNEL}' (the channel the binaries follow: CapacitorUpdater.defaultChannel in capacitor.config.ts, else the public production channel); '${CAPGO_CHANNEL}' binaries would still follow '${DEFAULT_CHANNEL}'. Release from the default channel first. A pending native version blocks live updates." >&2
             exit 1
           fi
 
