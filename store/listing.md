@@ -56,9 +56,9 @@ Camera access is needed to scan festival and sync invite QR codes.
 
 ## Review Notes
 
-The app can be reviewed without an account. Tap `Try with sample data` on the first screen, then type `TCK-1001` in the "Type ticket code or email" field and press the arrow to see an accepted scan. Typing it again shows "Already scanned"; `TCK-1003` shows "Not paid". `Scan Entrance` opens the camera scanner. The Devices tab hosts a sync room and shows an invite QR for a second device.
+The app can be reviewed without an account. Tap `Try with sample data` on the first screen, then type `TCK-1001` in the "Ticket code, email or name" field and press the arrow to see an accepted scan. Typing it again shows "Already scanned"; `TCK-1003` shows "Not paid". `Tap to scan` opens the camera scanner. The Devices tab hosts a sync room and shows an invite QR for a second device.
 
-`scripts/asc/prepare-submission.ts` writes these notes (`reviewNotes`) when it is run. The CI release job (`--submit-to-store-review` in `.github/workflows/capgo.yml`) does not write notes: it submits with the notes App Store Connect carried over from the previous version. Before every iOS submission, check that App Store Connect > App Review Information > Notes contains this live updates block (version 1.0.3 has it):
+Before a native release, prepare the matching iOS version in App Store Connect. Include the full text from `scripts/asc/review-notes.ts` in App Review Information → Notes. The release workflow checks that version and its notes before either store build. Missing or stale notes stop the release. The listing script uses the same text.
 
 ```
 Live updates disclosure (Capgo):

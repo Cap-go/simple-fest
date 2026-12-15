@@ -3,7 +3,10 @@
 const keyId = required('ASC_KEY_ID')
 const issuer = required('ASC_ISSUER_ID')
 const keyPath = process.env.ASC_KEY_PATH ?? `${process.env.HOME}/.appstoreconnect/private_keys/AuthKey_${keyId}.p8`
-const pem = await Bun.file(keyPath).text()
+const inlineKey = process.env.ASC_KEY_CONTENT
+const pem = inlineKey
+  ? (inlineKey.includes('PRIVATE KEY') ? inlineKey : Buffer.from(inlineKey, 'base64').toString())
+  : await Bun.file(keyPath).text()
 const der = Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), (c) => c.charCodeAt(0))
 const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
 const b64u = (value: Uint8Array | string) => Buffer.from(value).toString('base64url')

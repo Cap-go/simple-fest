@@ -509,6 +509,9 @@ jobs:
         # stores and are exempt.
         if: steps.release-type.outputs.release_type == 'native' && env.CAPGO_BUILD_MODE == 'release'
         env:
+          ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.APPLE_KEY_CONTENT }}
           PLAY_CONFIG_JSON: ${{ secrets.PLAY_CONFIG_JSON }}
           APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
@@ -523,6 +526,7 @@ jobs:
             exit 1
           fi
           echo "Store credentials present for Google Play and App Store Connect"
+          bun scripts/asc/check-review-notes.ts
 
   upload-ota:
     name: Live update (Capgo OTA)
