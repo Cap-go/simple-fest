@@ -60,11 +60,6 @@ The app can be reviewed without an account. Tap `Try with sample data` on the fi
 
 Before a native release, prepare the matching iOS version in App Store Connect. Include the full text from `scripts/asc/review-notes.ts` in App Review Information → Notes. The release workflow checks that version and its notes before either store build. Missing or stale notes stop the release. The listing script uses the same text.
 
-```
-Live updates disclosure (Capgo):
-Simple Fest is built with Capacitor and uses Capgo (capgo.app), a live update service, so we can ship bug fixes quickly between App Store releases. Live updates only replace the app's web layer (HTML, CSS and JavaScript run by WKWebView). They never download or run native code, never change the app's primary purpose, and never add features or permissions that were not reviewed. Any change to native code, permissions or the app's purpose ships as a new build through App Review. The app states this to users under "Live updates" at the bottom of the Event tab (after "Try with sample data", tap Event and scroll down). This follows section 3.3.1(B) of the Apple Developer Program License Agreement and App Review Guidelines 2.5.2 and 2.5.19.
-```
-
 ## Generated Store Assets
 
 Native app assets:
@@ -106,8 +101,7 @@ iPadOS top tab bar and the Android Material bars). `04-camera-scan` hides the na
 How to recapture:
 
 1. Seed the demo event in a throwaway build: import a module from `src/main.ts`, before `App.vue`, that writes the
-   `demoDb` from `scripts/generate-store-screenshots.ts` to `simple-festival.db.v1` once. Set
-   `CapacitorUpdater.autoUpdate` to `false` so a live bundle cannot replace it. Do not commit either change.
+   `demoDb` from `scripts/generate-store-screenshots.ts` to `simple-festival.db.v1` once. Do not commit the demo data.
 2. Run `bun run build` and `bun run cap:sync` to copy the seeded web bundle into the native projects, then build for
    the simulator (`xcodebuild -sdk iphonesimulator ... CODE_SIGNING_ALLOWED=NO`) and the emulator
    (`./gradlew assembleDebug`) and install them.

@@ -1,5 +1,4 @@
 import { Capacitor } from '@capacitor/core'
-import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { createApp } from 'vue'
 import { IonicVue } from '@ionic/vue'
 import App from './App.vue'
@@ -18,6 +17,5 @@ const app = createApp(App).use(IonicVue)
 app.mount('#app')
 
 if (Capacitor.isNativePlatform()) {
-  void CapacitorUpdater.notifyAppReady()
   void prepareNativeShell()
 }

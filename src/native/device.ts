@@ -1,3 +1,4 @@
+import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { Clipboard } from '@capacitor/clipboard'
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
@@ -6,7 +7,6 @@ import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { CapgoInAppReview } from '@capgo/capacitor-in-app-review'
-import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { KeepAwake } from '@capgo/capacitor-keep-awake'
 import { NativeAudio } from '@capgo/native-audio'
 import { alertController, toastController } from '@ionic/vue'
@@ -161,16 +161,10 @@ export async function maybeRequestReview(acceptedScans: number) {
   await CapgoInAppReview.requestReview().catch(() => undefined)
 }
 
-export type BuildInfo = { native: string; bundle: string }
-
-// Native store version plus the Capgo live update bundle currently running.
-export async function getBuildInfo(): Promise<BuildInfo> {
-  const web = import.meta.env.VITE_APP_VERSION as string
-  if (!isNative) {
-    return { native: web, bundle: web }
-  }
-  const { bundle, native } = await CapacitorUpdater.current()
-  return { native, bundle: bundle.version === 'builtin' ? native : bundle.version }
+export async function getAppVersion(): Promise<string> {
+  const version = import.meta.env.VITE_APP_VERSION as string
+  if (!isNative) return version
+  return App.getInfo().then(info => info.version).catch(() => version)
 }
 
 // Blob downloads do nothing in the native web view: write the file and open the share sheet instead.

@@ -7,9 +7,10 @@ describe('App Review disclosure gate', () => {
   })
 
   it('blocks absent, incomplete and outdated notes', () => {
+    expect(hasReviewNotes(`${reviewNotes}\n\nLive updates disclosure (Capgo):`)).toBe(false)
     expect(hasReviewNotes(null)).toBe(false)
     expect(hasReviewNotes(undefined)).toBe(false)
-    expect(hasReviewNotes(reviewNotes.split('Live updates disclosure')[0])).toBe(false)
+    expect(hasReviewNotes(reviewNotes.split('Microphone')[0])).toBe(false)
     expect(hasReviewNotes(reviewNotes.replace('Tap to scan', 'Scan Entrance'))).toBe(false)
   })
 })

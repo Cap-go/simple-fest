@@ -13,9 +13,6 @@ const config: CapacitorConfig = {
     CameraPreview: {
       disableAudio: true,
     },
-    CapacitorUpdater: {
-      autoUpdate: true,
-    },
     SplashScreen: {
       // Hidden from main.ts once Vue has mounted.
       launchAutoHide: false,

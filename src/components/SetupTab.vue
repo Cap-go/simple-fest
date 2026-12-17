@@ -16,7 +16,7 @@ import {
 import { add, cloudUploadOutline, downloadOutline, trashOutline, warningOutline } from 'ionicons/icons'
 import { useFestival, type RoleColumn } from '../composables/useFestival'
 import type { ScanKind } from '../domain/types'
-import { getBuildInfo, type BuildInfo, shareExampleCsv } from '../native/device'
+import { getAppVersion, shareExampleCsv } from '../native/device'
 import { kindOptions, serviceIcon } from '../ui'
 
 const emit = defineEmits<{ import: [] }>()
@@ -24,9 +24,9 @@ const { db, statFor, exportCsv, resetDb, renameFestival, updateRoleColumn, updat
   useFestival()
 
 const name = ref(db.value?.name ?? '')
-const build = ref<BuildInfo | null>(null)
+const version = ref('')
 onMounted(async () => {
-  build.value = await getBuildInfo()
+  version.value = await getAppVersion()
 })
 watch(
   () => db.value?.name,
@@ -213,18 +213,8 @@ async function confirmRemoveMode(id: string, label: string) {
 
     <footer class="about">
       <img class="app-icon" src="/app-icon.png" alt="" width="56" height="56" />
-      <p>
-        Version {{ build?.native }}<template v-if="build && build.bundle !== build.native"> · update {{ build.bundle }}</template>
-      </p>
+      <p>Version {{ version }}</p>
       <p>Made by <a href="https://x.com/martindonadieu" target="_blank" rel="noopener">Martin Donadieu</a></p>
-      <section class="live-updates" aria-labelledby="live-updates-title">
-        <h3 id="live-updates-title">Live updates</h3>
-        <p class="small">
-          Simple Fest uses Capgo live updates to deliver bug fixes and small improvements between App Store and Google Play
-          releases. Live updates only change the app's web content. New features and permissions always come through a
-          store update.
-        </p>
-      </section>
       <a class="capgo pressable" href="https://capgo.app/?ref=simple-fest" target="_blank" rel="noopener">
         <img src="/capgo.svg" alt="" width="28" height="28" />Made by Capgo
       </a>
@@ -317,27 +307,6 @@ ion-item h3 {
 
 .about p {
   margin: 0;
-}
-
-.about .small {
-  max-width: 280px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: 1.45;
-}
-
-.about .live-updates {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  margin-top: 8px;
-}
-
-.about h3 {
-  margin: 0;
-  color: var(--ion-text-color);
-  font-size: 0.85rem;
-  font-weight: 700;
 }
 
 .about a {
